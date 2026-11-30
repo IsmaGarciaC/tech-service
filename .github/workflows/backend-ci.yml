@@ -81,5 +81,8 @@ jobs:
       - name: Check lint
         run: npm run lint
 
+      - name: Run frontend tests
+        run: npm test
+
       - name: Build application
         run: npm run build
