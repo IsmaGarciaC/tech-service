@@ -1,8 +1,8 @@
 # TechService — Arquitectura técnica
 
-**Estado:** diseño aprobado. El backend implementa clientes y equipos con PostgreSQL y migraciones Alembic.
+**Estado:** diseño aprobado. El backend implementa clientes, equipos y órdenes de trabajo con PostgreSQL y migraciones Alembic. Frontend y autenticación pendientes.
 
-**Fecha:** 2026-11-25 · **Versión:** 0.2
+**Fecha:** 2026-11-30 · **Versión:** 0.3
 
 ## 1. Objetivo y límites
 
@@ -82,6 +82,8 @@ Dentro de una funcionalidad pueden aparecer `router.py`, `schemas.py`, `models.p
 - **Alembic:** versionar los cambios de esquema; no usar `create_all()` como mecanismo de migración de producción.
 
 Las sesiones de base de datos se obtendrán por dependencia por petición y se cerrarán al finalizar. Definiremos claramente el propietario del `commit`/`rollback` de cada operación; no se confirmarán cambios parciales de un caso de uso.
+
+Los servicios implementados confirman o revierten sus escrituras. Las órdenes bloquean la fila al editar notas o cambiar estado y vuelven a leer sus valores bajo el bloqueo. Así, dos solicitudes simultáneas de la misma transición producen un avance y un conflicto, sin sobrescribir un estado leído anteriormente. PostgreSQL exige estados válidos y coherencia entre `delivered` y `delivered_at`.
 
 ## 5. Frontend por funcionalidades
 

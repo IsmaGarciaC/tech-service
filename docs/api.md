@@ -1,8 +1,8 @@
 # TechService — Contrato inicial de API REST
 
-**Estado:** clientes, equipos y `/health` implementados. Los demás recursos siguen en diseño.
+**Estado:** clientes, equipos, órdenes de trabajo y `/health` implementados. Autenticación pendiente; las rutas de negocio siguen temporalmente abiertas para desarrollo con datos ficticios.
 
-**Fecha:** 2026-11-25 · **Versión:** 0.3
+**Fecha:** 2026-11-30 · **Versión:** 0.4
 
 ## 1. Convenciones
 
@@ -74,11 +74,24 @@ Las rutas de equipos están temporalmente abiertas sin autenticación. Usa datos
 - El filtro opcional `customer_id` se aplica antes de paginar. Por ejemplo, `GET /api/v1/devices?customer_id=1&limit=10&offset=0`. Un filtro válido sin coincidencias devuelve `200` con `[]`. El listado admite `limit` de 1 a 100 (por defecto 20) y `offset` de 0 a 9223372036854775807 (por defecto 0). Un parámetro desconocido o fuera de rango devuelve `422`.
 
 ### WorkOrder
-- Crear: `device_id`, `problem_description` requeridos. `status` se asigna en servidor (`pending`).
-- Actualizar notas: `technician_notes` opcional; no permitir modificar `device_id`, `created_at` o `delivered_at` arbitrariamente.
-- Cambiar estado: `PATCH /work-orders/{id}/status` con cuerpo `{"status":"in_progress"}` (valores válidos según estado actual). Solo avance consecutivo `pending → in_progress → ready → delivered`.
-- Al entregar: guardar `delivered_at`. No permitir transiciones adicionales desde `delivered`.
-- Historia de cliente mediante `GET /work-orders?customer_id=5`, sin endpoint duplicado.
+
+Las cinco rutas están implementadas y temporalmente abiertas sin autenticación. Cada respuesta contiene `id`, `device_id`, `problem_description`, `status`, `technician_notes`, `created_at` y `delivered_at`.
+
+| Petición | Respuesta |
+|---|---|
+| `POST /api/v1/work-orders` | `201` con la orden; `404` si no existe el equipo. |
+| `GET /api/v1/work-orders` | `200` con una lista JSON, incluso si está vacía. |
+| `GET /api/v1/work-orders/{id}` | `200` con la orden o `404`. |
+| `PATCH /api/v1/work-orders/{id}` | `200` con las notas actualizadas o `404`. |
+| `PATCH /api/v1/work-orders/{id}/status` | `200` con la orden; `404` si no existe o `409` si la transición es inválida. |
+
+- Crear: solo `device_id` y `problem_description`, ambos requeridos. `device_id` debe ser un entero JSON de 1 a 9223372036854775807. La descripción se recorta por los extremos y no puede estar vacía, ser nula ni contener el carácter nulo. El servidor asigna `pending`, `created_at` y notas y entrega nulas.
+- Actualizar notas: el cuerpo solo admite `technician_notes` (texto o `null`). Los espacios exteriores se recortan; `null` borra las notas, `""` es válido y `{}` conserva el valor actual. Se rechaza el carácter nulo. No se pueden editar el equipo, la descripción, los identificadores, las fechas ni el estado por esta ruta.
+- Cambiar estado: el cuerpo solo admite el campo requerido `status`, por ejemplo `{"status":"in_progress"}`. Solo se permite avance consecutivo `pending → in_progress → ready → delivered`. Saltos, retrocesos, repeticiones y cualquier transición desde `delivered` devuelven `409`. Un valor fuera del conjunto de estados devuelve `422`.
+- Al entregar se guarda `delivered_at`; antes de la entrega es `null`. Las fechas se generan en servidor y se devuelven como ISO 8601 con zona horaria.
+- Listar: se pueden combinar `status`, `customer_id` y `device_id`; todos los filtros se aplican antes de paginar. Los parámetros `limit` (1–100, por defecto 20) y `offset` (0–9223372036854775807, por defecto 0) devuelven una lista simple, sin total, ordenada por `created_at DESC, id DESC`. Un filtro válido sin coincidencias devuelve `[]`.
+- Historial de cliente mediante `GET /api/v1/work-orders?customer_id=5`, incluyendo órdenes entregadas, sin endpoint duplicado.
+- Los cuerpos y parámetros desconocidos o inválidos devuelven `422`. No hay endpoints de borrado.
 
 ### Ejemplo de transición exitosa
 
@@ -126,4 +139,4 @@ Se utilizará el formato estándar de errores de FastAPI (`detail`) inicialmente
 
 ## 6. Asuntos intencionadamente diferidos
 
-Los listados de clientes y equipos usan listas simples. El cuerpo de login y los detalles del token CSRF se definirán al implementar autenticación.
+Los listados de clientes, equipos y órdenes usan listas simples. El cuerpo de login y los detalles del token CSRF se definirán al implementar autenticación.

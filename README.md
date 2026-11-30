@@ -1,6 +1,6 @@
 # TechService
 
-TechService es una aplicación web en desarrollo para pequeños talleres de reparación de computadoras. El backend FastAPI permite registrar, listar, consultar y actualizar clientes y equipos en PostgreSQL bajo `/api/v1/customers` y `/api/v1/devices`. Estas rutas son temporalmente accesibles sin autenticación. En desarrollo, utiliza solo datos ficticios. Consulta los campos y ejemplos en el [contrato REST](docs/api.md#device).
+TechService es una aplicación web en desarrollo para pequeños talleres de reparación de computadoras. El backend FastAPI permite registrar, listar, consultar y actualizar clientes, equipos y órdenes de trabajo en PostgreSQL bajo `/api/v1/customers`, `/api/v1/devices` y `/api/v1/work-orders`. Las órdenes incluyen notas técnicas, filtros e historial por cliente y avance consecutivo de estados hasta la entrega. Estas rutas son temporalmente accesibles sin autenticación. En desarrollo, utiliza solo datos ficticios. Consulta los campos y ejemplos en el [contrato REST](docs/api.md). El frontend y la autenticación siguen pendientes.
 
 ## Instalar y ejecutar el backend
 
@@ -33,14 +33,22 @@ docker compose config --quiet
 docker compose up -d --no-recreate db
 ```
 
-Para habilitar las rutas de clientes y equipos, aplica las migraciones desde `backend/` con el entorno virtual activo y PostgreSQL listo.
+Para habilitar las rutas de clientes, equipos y órdenes, aplica las migraciones desde `backend/` con el entorno virtual activo y PostgreSQL listo.
 
 ```sh
 python -m alembic upgrade head
 python -m alembic current
 ```
 
-La revisión `f511a0394d3e` crea `customers` y la siguiente, `2c997572e58f`, añade `devices`. Con la API en ejecución, `curl -fsS 'http://127.0.0.1:8000/api/v1/devices?customer_id=1'` lista los equipos de ese cliente. Una lista sin coincidencias devuelve `[]`.
+La revisión `f511a0394d3e` crea `customers`, `2c997572e58f` añade `devices` y `7d42f19ac830` añade `work_orders`. Con la API en ejecución, `curl -fsS 'http://127.0.0.1:8000/api/v1/devices?customer_id=1'` lista los equipos de ese cliente. Una lista sin coincidencias devuelve `[]`.
+
+## Órdenes de trabajo
+
+Con un equipo existente, crea una orden con `POST /api/v1/work-orders` y un cuerpo como `{"device_id":1,"problem_description":"No enciende"}`. El servidor asigna `pending` y la fecha de creación. Puedes corregir las notas con `PATCH /api/v1/work-orders/{id}` y `{"technician_notes":"Revisar fuente"}`.
+
+Para avanzar, usa `PATCH /api/v1/work-orders/{id}/status` con `{"status":"in_progress"}`, luego `ready` y finalmente `delivered`. Solo se permiten pasos consecutivos: saltos, retrocesos y repeticiones devuelven `409`. La entrega registra `delivered_at` y es terminal. Las fechas incluyen zona horaria.
+
+`GET /api/v1/work-orders?customer_id=1` recupera el historial del cliente a través de sus equipos, incluidas las órdenes entregadas. Se pueden combinar los filtros `customer_id`, `device_id` y `status` con `limit` y `offset`. El resultado se ordena por fecha de creación e ID descendentes. No hay endpoints de borrado.
 
 ## Modelos, sesiones y migraciones
 
