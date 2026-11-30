@@ -1,8 +1,8 @@
 # TechService — Modelo de datos
 
-**Estado:** la revisión `f511a0394d3e` implementa `customers` y la revisión incremental `2c997572e58f` implementa `devices`. Las demás tablas siguen en diseño.
+**Estado:** las revisiones `f511a0394d3e`, `2c997572e58f` y `7d42f19ac830` implementan `customers`, `devices` y `work_orders`, respectivamente. Las tablas técnicas de autenticación siguen en diseño.
 
-**Fecha:** 2026-11-25 · **Versión:** 0.3
+**Fecha:** 2026-11-30 · **Versión:** 0.4
 
 ## 1. Relaciones
 
@@ -58,7 +58,7 @@ pending ──→ in_progress ──→ ready ──→ delivered
 
 El servicio solo acepta transiciones consecutivas. Al pasar a `delivered` asigna `delivered_at`; antes de ello permanece nulo. Un intento de salto de estado se rechaza (API: 409).
 
-El servicio aplica además el vínculo lógico entre estado y `delivered_at`; la BD garantiza como mínimo los estados permitidos y las relaciones. Una restricción CHECK adicional para coherencia `delivered_at`/`status` puede establecerse al crear la migración, con su prueba correspondiente.
+El servicio aplica las transiciones y asigna `delivered_at` en UTC al entregar. La BD garantiza los estados permitidos, las relaciones y la coherencia de la entrega mediante `ck_work_orders_delivery_timestamp`: una orden entregada exige fecha de entrega y los demás estados exigen que sea nula. La migración incluye también un CHECK contra descripciones vacías, timestamps con zona horaria e índice en `device_id`.
 
 ## 3. Restricciones transversales
 
