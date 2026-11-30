@@ -1,8 +1,8 @@
 # TechService — Arquitectura técnica
 
-**Estado:** diseño aprobado. El backend implementa clientes, equipos y órdenes de trabajo con PostgreSQL y migraciones Alembic. Frontend y autenticación pendientes.
+**Estado:** diseño aprobado. El backend implementa clientes, equipos y órdenes de trabajo con PostgreSQL y migraciones Alembic. El frontend React incluye la estructura inicial, navegación y cliente HTTP; las pantallas de negocio y la autenticación siguen pendientes.
 
-**Fecha:** 2026-11-30 · **Versión:** 0.3
+**Fecha:** 2026-11-30 · **Versión:** 0.4
 
 ## 1. Objetivo y límites
 
@@ -104,6 +104,8 @@ frontend/
 ```
 
 La SPA será responsive y estará en español. El código y los contratos HTTP estarán en inglés. Se separan estado de interfaz y datos procedentes del servidor. La protección visual de rutas **no** autoriza acceso: FastAPI verificará la sesión para cada operación privada.
+
+La aplicación de `frontend/` se inicia con Vite y usa React Router en modo declarativo para las rutas de órdenes, clientes y equipos. El cliente compartido en `shared/api` usa `fetch`, incluye cookies y toma la URL base de `VITE_API_BASE_URL` (por defecto `/api/v1`). Vite reenvía `/api` al backend local durante desarrollo. La CI instala dependencias desde el lockfile, ejecuta el linter y compila el frontend.
 
 ## 6. Autenticación y seguridad
 

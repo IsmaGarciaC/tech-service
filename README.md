@@ -1,6 +1,6 @@
 # TechService
 
-TechService es una aplicación web en desarrollo para pequeños talleres de reparación de computadoras. El backend FastAPI permite registrar, listar, consultar y actualizar clientes, equipos y órdenes de trabajo en PostgreSQL bajo `/api/v1/customers`, `/api/v1/devices` y `/api/v1/work-orders`. Las órdenes incluyen notas técnicas, filtros e historial por cliente y avance consecutivo de estados hasta la entrega. Estas rutas son temporalmente accesibles sin autenticación. En desarrollo, utiliza solo datos ficticios. Consulta los campos y ejemplos en el [contrato REST](docs/api.md). El frontend y la autenticación siguen pendientes.
+TechService es una aplicación web en desarrollo para pequeños talleres de reparación de computadoras. El backend FastAPI permite registrar, listar, consultar y actualizar clientes, equipos y órdenes de trabajo en PostgreSQL bajo `/api/v1/customers`, `/api/v1/devices` y `/api/v1/work-orders`. Las órdenes incluyen notas técnicas, filtros e historial por cliente y avance consecutivo de estados hasta la entrega. Estas rutas son temporalmente accesibles sin autenticación. En desarrollo, utiliza solo datos ficticios. Consulta los campos y ejemplos en el [contrato REST](docs/api.md). El frontend React ya incluye su estructura, rutas y cliente HTTP; sus pantallas funcionales y la autenticación siguen pendientes.
 
 ## Instalar y ejecutar el backend
 
@@ -15,6 +15,18 @@ python -m uvicorn app.main:app
 ```
 
 En otra terminal, ejecuta `curl -fsS http://127.0.0.1:8000/health`. La respuesta esperada es HTTP 200 con `{"status":"ok"}`. Puedes arrancar la API y consultar esta ruta sin configurar PostgreSQL.
+
+## Instalar y ejecutar el frontend
+
+El frontend está en `frontend/` y usa Vite. Arranca el backend en `127.0.0.1:8000` y, en otra terminal, ejecuta:
+
+```sh
+cd frontend
+npm install
+npm run dev
+```
+
+Vite sirve la aplicación y reenvía las rutas `/api` al backend local. Para conectarlo a otro origen, copia `.env.example` como `.env.local` y define `VITE_API_BASE_URL`.
 
 ## Configurar PostgreSQL
 
@@ -62,7 +74,7 @@ python -m alembic upgrade head
 
 Las rutas que necesiten persistencia pueden usar `Depends(get_db)`. Cada petición recibe una sesión síncrona que se cierra al terminar. El servicio que coordina la operación decide cuándo hacer `commit` o `rollback`.
 
-## Comprobar el backend
+## Comprobar el proyecto
 
 Para las pruebas de integración, arranca una instancia desechable en el puerto local 55432. El contenedor usa memoria temporal, admite conexiones locales sin contraseña y es independiente del servicio de desarrollo. Espera a que `pg_isready` indique que acepta conexiones.
 
@@ -83,6 +95,8 @@ python -m pytest -q
 ```
 
 La suite comprueba también `upgrade head`, `alembic check`, `downgrade base` y la reaplicación. Al terminar, detén el contenedor con `docker stop techservice-pg-test`. Para ejecutar únicamente las pruebas unitarias sin PostgreSQL, usa `python -m pytest -q --ignore=tests/integration`.
+
+Desde `frontend/`, ejecuta `npm run lint` y `npm run build`. GitHub Actions ejecuta también ambas comprobaciones para cada cambio en `main` o en una PR.
 
 ## Documentación de diseño
 
