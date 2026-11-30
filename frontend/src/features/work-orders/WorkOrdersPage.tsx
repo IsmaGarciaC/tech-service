@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import { useSearchParams } from 'react-router'
 import { ApiError, request } from '../../shared/api/client'
 
 type Status = 'pending' | 'in_progress' | 'ready' | 'delivered'
@@ -11,6 +12,8 @@ const message = (error: unknown) => error instanceof ApiError && error.status ==
 const json = (method: string, body: object): RequestInit => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
 
 export function WorkOrdersPage() {
+  const [searchParams] = useSearchParams()
+  const customerId = searchParams.get('customer_id') ?? ''
   const [orders, setOrders] = useState<Order[]>([])
   const [status, setStatus] = useState('')
   const [offset, setOffset] = useState(0)
@@ -18,7 +21,7 @@ export function WorkOrdersPage() {
   const [error, setError] = useState('')
   const [selected, setSelected] = useState<Order | null>(null)
   const [notes, setNotes] = useState('')
-  const [device, setDevice] = useState('')
+  const [device, setDevice] = useState(() => searchParams.get('device_id') ?? '')
   const [problem, setProblem] = useState('')
   const [busy, setBusy] = useState(false)
   const [revision, setRevision] = useState(0)
@@ -28,12 +31,13 @@ export function WorkOrdersPage() {
     const controller = new AbortController()
     const params = new URLSearchParams({ limit: '20', offset: String(offset) })
     if (status) params.set('status', status)
+    if (customerId) params.set('customer_id', customerId)
     request<Order[]>(`/work-orders?${params}`, { signal: controller.signal })
       .then(data => { setOrders(data); setError('') })
       .catch(err => { if (!controller.signal.aborted) setError(message(err)) })
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
-  }, [status, offset, revision])
+  }, [status, offset, revision, customerId])
 
   async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -59,7 +63,7 @@ export function WorkOrdersPage() {
   }
 
   return <div className="orders-page">
-    <header className="page-heading"><div><p className="eyebrow">Taller</p><h1>Órdenes de trabajo</h1><p>Consulta y da seguimiento a las reparaciones.</p></div></header>
+    <header className="page-heading"><div><p className="eyebrow">Taller</p><h1>Órdenes de trabajo</h1><p>{customerId ? `Historial del cliente #${customerId}` : 'Consulta y da seguimiento a las reparaciones.'}</p>{customerId && <a href="/">Ver todas las órdenes</a>}</div></header>
     {error && <p className="error" role="alert">{error}</p>}
     <div className="orders-grid"><section className="panel" aria-labelledby="list-title">
       <div className="section-heading"><h2 id="list-title">Órdenes</h2><label>Estado <select value={status} onChange={e => { setLoading(true); setStatus(e.target.value); setOffset(0) }}><option value="">Todos</option>{Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label></div>

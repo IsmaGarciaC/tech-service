@@ -1,6 +1,6 @@
 # TechService — Arquitectura técnica
 
-**Estado:** diseño aprobado. El backend implementa clientes, equipos y órdenes de trabajo con PostgreSQL y migraciones Alembic. El frontend React incluye la estructura inicial, navegación y cliente HTTP; las pantallas de negocio y la autenticación siguen pendientes.
+**Estado:** diseño aprobado. El backend implementa clientes, equipos y órdenes de trabajo con PostgreSQL y migraciones Alembic. El frontend React permite gestionar estos recursos; la autenticación sigue pendiente.
 
 **Fecha:** 2026-11-30 · **Versión:** 0.4
 
