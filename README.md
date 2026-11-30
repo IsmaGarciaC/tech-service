@@ -1,6 +1,6 @@
 # TechService
 
-TechService es una aplicación web en desarrollo para pequeños talleres de reparación de computadoras. El backend FastAPI permite registrar, listar, consultar y actualizar clientes, equipos y órdenes de trabajo en PostgreSQL bajo `/api/v1/customers`, `/api/v1/devices` y `/api/v1/work-orders`. Las órdenes incluyen notas técnicas, filtros e historial por cliente y avance consecutivo de estados hasta la entrega. Estas rutas son temporalmente accesibles sin autenticación. En desarrollo, utiliza solo datos ficticios. Consulta los campos y ejemplos en el [contrato REST](docs/api.md). El frontend permite consultar y crear órdenes de equipos existentes, editar notas y avanzar estados; las pantallas de clientes y equipos y la autenticación siguen pendientes.
+TechService es una aplicación web en desarrollo para pequeños talleres de reparación de computadoras. El backend FastAPI permite registrar, listar, consultar y actualizar clientes, equipos y órdenes de trabajo en PostgreSQL bajo `/api/v1/customers`, `/api/v1/devices` y `/api/v1/work-orders`. Las órdenes incluyen notas técnicas, filtros e historial por cliente y avance consecutivo de estados hasta la entrega. Estas rutas son temporalmente accesibles sin autenticación. En desarrollo, utiliza solo datos ficticios. Consulta los campos y ejemplos en el [contrato REST](docs/api.md). El frontend permite registrar y editar clientes y equipos, consultar su historial y gestionar órdenes. La autenticación sigue pendiente.
 
 ## Instalar y ejecutar el backend
 
