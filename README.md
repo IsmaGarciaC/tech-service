@@ -1,6 +1,6 @@
 # TechService
 
-TechService es una aplicación web en desarrollo para pequeños talleres de reparación de computadoras. El backend FastAPI permite registrar, listar, consultar y actualizar clientes, equipos y órdenes de trabajo en PostgreSQL bajo `/api/v1/customers`, `/api/v1/devices` y `/api/v1/work-orders`. Las órdenes incluyen notas técnicas, filtros e historial por cliente y avance consecutivo de estados hasta la entrega. Estas rutas son temporalmente accesibles sin autenticación. En desarrollo, utiliza solo datos ficticios. Consulta los campos y ejemplos en el [contrato REST](docs/api.md). El frontend React ya incluye su estructura, rutas y cliente HTTP; sus pantallas funcionales y la autenticación siguen pendientes.
+TechService es una aplicación web en desarrollo para pequeños talleres de reparación de computadoras. El backend FastAPI permite registrar, listar, consultar y actualizar clientes, equipos y órdenes de trabajo en PostgreSQL bajo `/api/v1/customers`, `/api/v1/devices` y `/api/v1/work-orders`. Las órdenes incluyen notas técnicas, filtros e historial por cliente y avance consecutivo de estados hasta la entrega. Estas rutas son temporalmente accesibles sin autenticación. En desarrollo, utiliza solo datos ficticios. Consulta los campos y ejemplos en el [contrato REST](docs/api.md). El frontend permite consultar y crear órdenes de equipos existentes, editar notas y avanzar estados; las pantallas de clientes y equipos y la autenticación siguen pendientes.
 
 ## Instalar y ejecutar el backend
 
@@ -96,7 +96,7 @@ python -m pytest -q
 
 La suite comprueba también `upgrade head`, `alembic check`, `downgrade base` y la reaplicación. Al terminar, detén el contenedor con `docker stop techservice-pg-test`. Para ejecutar únicamente las pruebas unitarias sin PostgreSQL, usa `python -m pytest -q --ignore=tests/integration`.
 
-Desde `frontend/`, ejecuta `npm run lint` y `npm run build`. GitHub Actions ejecuta también ambas comprobaciones para cada cambio en `main` o en una PR.
+Desde `frontend/`, ejecuta `npm run lint`, `npm test` y `npm run build`. GitHub Actions ejecuta también estas comprobaciones para cada cambio en `main` o en una PR.
 
 ## Documentación de diseño
 

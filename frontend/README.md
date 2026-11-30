@@ -17,5 +17,6 @@ El servidor de desarrollo reenvía `/api` al backend. Para usar otro origen, cop
 
 ```sh
 npm run lint
+npm test
 npm run build
 ```
