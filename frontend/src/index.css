@@ -1,0 +1,27 @@
+:root {
+  color: #172033;
+  background: #f4f6fa;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; }
+.app-shell { min-height: 100vh; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 4.5rem; padding: 0 2rem; background: #fff; border-bottom: 1px solid #e4e8f0; }
+.brand { display: inline-flex; align-items: center; gap: .6rem; color: #172033; font-weight: 750; letter-spacing: -.02em; }
+.brand-mark { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: .5rem; background: #1463d9; color: #fff; font-size: 1rem; }
+nav { display: flex; align-items: center; gap: .25rem; }
+.nav-link { padding: .55rem .75rem; border-radius: .45rem; color: #536078; font-size: .95rem; font-weight: 600; }
+.nav-link:hover, .nav-link:focus-visible { background: #edf3ff; color: #0c4aa8; outline: none; }
+.nav-link.active { color: #0c4aa8; background: #e6f0ff; }
+.main-content { width: min(100% - 3rem, 70rem); margin: 0 auto; padding: 5rem 0; }
+.placeholder { max-width: 42rem; padding: 2.5rem; border: 1px solid #e0e6ef; border-radius: 1rem; background: #fff; box-shadow: 0 1rem 3rem rgb(25 45 80 / 6%); }
+.eyebrow { margin: 0 0 .75rem; color: #1463d9; font-size: .875rem; font-weight: 750; text-transform: uppercase; letter-spacing: .08em; }
+h1 { margin: 0; color: #172033; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.04em; line-height: 1.1; }
+.placeholder > p:not(.eyebrow) { margin: 1.25rem 0 0; color: #536078; font-size: 1.05rem; line-height: 1.65; }
+.placeholder .hint { padding-top: 1.25rem; color: #718099; font-size: .9rem; border-top: 1px solid #e8ecf2; }
+@media (max-width: 40rem) { .topbar { align-items: flex-start; flex-direction: column; padding: 1rem 1.25rem; gap: .75rem; } nav { width: 100%; overflow-x: auto; } .main-content { width: min(100% - 2rem, 70rem); padding: 2.5rem 0; } .placeholder { padding: 1.5rem; } }
